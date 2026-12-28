@@ -51,7 +51,7 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(
 <svg class="snow" aria-hidden="true" id="snow"></svg>
 <div class="wrap">
 <h1>Winter Park games</h1>
-<p>Four teams, four nights, one champion crowned at 11:45 on New Year's Eve. Each game pays 3 points for 1st, 2 for 2nd and 1 for 3rd, and New Year's Eve games pay double.</p>
+<p>Four teams, four nights, one champion crowned at 11:45 on New Year's Eve. <span class="more">Each game pays 3 points for 1st, 2 for 2nd and 1 for 3rd, and New Year's Eve games pay double.</span></p>
 <div class="board" id="board"></div>
 <div class="sync" id="sync">Loading scores…</div>
 </div>
@@ -105,7 +105,6 @@ nav.links a{color:var(--ink);text-decoration:none;font-weight:700;padding:8px 12
 .tbd{display:flex;align-items:center;min-height:44px;padding:0 12px;border:1px dashed var(--line);border-radius:10px;color:var(--mute);font-size:14px}
 .res{margin:12px 0 0;font-weight:700}
 .blink{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;background:var(--red);color:#fff;font-weight:800;text-decoration:none}
-@media(max-width:480px){.tree{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="band" id="brackets"><div class="wrap">
 <h2>Brackets</h2>
@@ -123,7 +122,8 @@ td .new{display:block;font-size:13px;color:var(--red);font-weight:800}
 <section class="band" id="games" style="background:var(--red2)"><div class="wrap">
 <h2>All games</h2>
 <p class="lead">Your 14 games plus 5 new ones, marked "New idea". Jingle Bell Swing is left out, as you asked.</p>
-<div><table class="stack"><thead><tr><th>Game</th><th>How to play</th><th>Supplies</th><th>Per team</th><th>Night</th></tr></thead><tbody id="gtable"></tbody></table></div>
+<div class="gcards" id="gcards"></div>
+<div class="gtab"><table class="stack"><thead><tr><th>Game</th><th>How to play</th><th>Supplies</th><th>Per team</th><th>Night</th></tr></thead><tbody id="gtable"></tbody></table></div>
 </div></section>
 
 <style>
@@ -141,7 +141,7 @@ td .new{display:block;font-size:13px;color:var(--red);font-weight:800}
 <div><b>Call someone out:</b> if you correctly guess another person's mission before they finish, your team gets +1 and theirs gets nothing.</div>
 <div><b>Deadline:</b> dessert. Reveal every mission once plates are cleared.</div>
 </div>
-<div class="slips" id="slips"></div>
+<details class="reveal"><summary>Show the missions (not at the table)</summary><div class="slips" id="slips"></div></details>
 </div></section>
 
 <style>
@@ -157,6 +157,39 @@ td .new{display:block;font-size:13px;color:var(--red);font-weight:800}
 <div class="note"><b>House rules check:</b> candles, flour and cups of water are the messy ones. Look at the Airbnb's rules on open flames before Candle Blowout, and do Flour Pass and Reel It In on a trash bag or towel, or outside.</div>
 </div></section>
 
+<style>
+.gcards{display:none}
+nav.links a{flex:none}
+.gc{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+.gc summary{padding:12px 14px;min-height:44px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.gc summary span{color:var(--mute);font-size:14px;white-space:nowrap}
+.gc p{margin:0 14px 12px}
+.reveal summary{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:var(--red);color:#fff;font-weight:800;cursor:pointer;margin-bottom:14px}
+.tb{padding:0 10px}
+@media(max-width:600px){
+ .hero .more,.g .meta{display:none}
+ .hero p{margin-bottom:14px}
+ .board{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .team{padding:10px 12px 12px;border-top-width:8px;border-radius:14px}
+ .team .top{flex-direction:column;gap:0}
+ .team h3{font-size:17px}
+ .pts{font-size:38px}
+ .who{display:flex;flex-wrap:wrap;gap:0 8px;margin-top:6px}
+ .who li{border:0;padding:0;font-size:14px}
+ .who span{display:none}
+ nav.links{position:sticky;top:0;z-index:5}
+ #plan .lead,#brackets .lead{display:none}
+ .lead{font-size:15px}
+ .night{padding:14px}
+ .nh h3{font-size:20px}
+ .here{font-size:14px}
+ .places{flex-wrap:nowrap}
+ .places select{flex:1 1 0;width:auto;font-size:16px}
+ .gcards{display:block}.gtab{display:none}
+ .br{padding:14px}.br h3{font-size:20px}
+ .tree{gap:8px}.tb{font-size:15px}
+}
+</style>
 <script>
 {
 const T=[
@@ -204,6 +237,7 @@ const tn=id=>((T.find(t=>t.id===id)||{}).n||'').replace('Team ','');
 const tc=id=>(T.find(t=>t.id===id)||{}).c||'var(--line)';
 
 document.getElementById('gtable').innerHTML=G.map(g=>`<tr><td>${esc(g.n)}${g.nw?'<span class="new">New idea</span>':''}</td><td>${esc(g.h)}</td><td>${esc(g.s)}</td><td>${esc(g.w)}</td><td>${esc(nightOf(g.night).t)}</td></tr>`).join('');
+document.getElementById('gcards').innerHTML=[...G].sort((a,b)=>N.findIndex(n=>n.id===a.night)-N.findIndex(n=>n.id===b.night)).map(g=>`<details class="gc"><summary><b>${esc(g.n)}</b><span>${esc(nightOf(g.night).t)}</span></summary><p>${g.nw?'<b>New idea.</b> ':''}${esc(g.h)}</p><p><b>Supplies:</b> ${esc(g.s)}<br><b>Per team:</b> ${esc(g.w)}</p></details>`).join('');
 document.getElementById('slips').innerHTML=M.map((m,i)=>`<div class="slip"><span>Mission ${i+1}${i<3?'':''}</span>${esc(m)}</div>`).join('');
 const li=([a,b])=>`<li>${esc(a)}<span>${esc(b)}</span></li>`;
 document.getElementById('shopPack').innerHTML=S.filter(x=>x[2]).map(li).join('');

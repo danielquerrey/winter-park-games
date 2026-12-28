@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Winter Park games</title>
+<meta name="claude:search" content="A team game night board for a group ski trip over New Year's Eve. It shows four teams with a live scoreboard, a night-by-night plan of party games with places to record 1st, 2nd and 3rd, tap-to-advance four-team tournament brackets, a full table of games with rules and supplies, secret dinner missions and a shopping list split into what to pack and what to buy. Cranberry and snow colours with playful rounded lettering, like a holiday party scoreboard or minute-to-win-it game sheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f8fb,#0d1726);--ink:light-dark(#14202e,#eef3f9);--mute:light-dark(#566375,#a9b6c6);--card:light-dark(#fff,#16243a);--line:light-dark(#dbe3ec,#26374f);--red:#a3203a;--red2:light-dark(#fbe9ec,#3a1520);--gold:#f2c14e;--yeti:#2b7bbf;--bun:#d94a82;--coco:#8a5a3c;--ava:#2f9c86}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0}
+h2{font-size:clamp(28px,4vw,40px);margin-bottom:8px}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{color:var(--mute);max-width:68ch;margin:0 0 20px}
+.scroll{overflow-x:auto}
+button,select{font:inherit;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px;padding:0 12px;cursor:pointer}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.hero{background:var(--red);color:#fff;position:relative;overflow:hidden}
+.hero svg.snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.5}
+.hero .wrap{position:relative}
+.hero h1{font-size:clamp(34px,5.5vw,52px)}
+.hero p{margin:8px 0 22px;color:#ffe3e8;max-width:62ch}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
+.team{background:#fff;color:#14202e;border-radius:18px;padding:16px 16px 14px;border-top:10px solid var(--c);box-shadow:0 8px 0 rgba(0,0,0,.18)}
+.team .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.team h3{font-size:24px;color:var(--c)}
+.pts{font-family:Fredoka,sans-serif;font-size:54px;font-weight:700;line-height:1}
+.pts small{font-size:15px;color:#566375;font-weight:600}
+.rank{font-weight:800;font-size:14px;color:#566375}
+.team.lead1 .rank{background:var(--gold);color:#3b2a00;border-radius:999px;padding:2px 10px}
+.who{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px}
+.who li{display:flex;justify-content:space-between;gap:8px;font-size:15px;border-top:1px dashed #dbe3ec;padding-top:4px}
+.who span{color:#566375;font-size:13px;white-space:nowrap}
+.sync{margin-top:14px;font-size:14px;color:#ffe3e8}
+</style>
+<header class="hero band">
+<svg class="snow" aria-hidden="true" id="snow"></svg>
+<div class="wrap">
+<h1>Winter Park games</h1>
+<p>Four teams, four nights, one champion crowned at 11:45 on New Year's Eve. Each game pays 3 points for 1st, 2 for 2nd and 1 for 3rd, and New Year's Eve games pay double.</p>
+<div class="board" id="board"></div>
+<div class="sync" id="sync">Loading scores…</div>
+</div>
+</header>
+
+<style>
+nav.links{display:flex;gap:8px;flex-wrap:nowrap;padding:10px max(5vw,16px);background:var(--card);border-bottom:1px solid var(--line)}
+nav.links a{color:var(--ink);text-decoration:none;font-weight:700;padding:8px 12px;border-radius:999px;background:var(--red2);white-space:nowrap}
+</style>
+<nav class="links scroll" aria-label="Sections"><a href="#plan">Night by night</a><a href="#brackets">Brackets</a><a href="#games">All games</a><a href="#missions">Secret missions</a><a href="#shop">Shopping list</a></nav>
+
+<style>
+.nights{display:grid;gap:18px}
+.night{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.night.today{outline:3px solid var(--gold)}
+.nh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;align-items:baseline;margin-bottom:6px}
+.nh h3{font-size:26px}
+.nh .tag{font-weight:800;color:var(--red)}
+.here{color:var(--mute);font-size:15px;margin:0 0 12px}
+.gl{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.g{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center;border-top:1px solid var(--line);padding-top:10px}
+.g b{font-size:17px}
+.g .meta{display:block;color:var(--mute);font-size:14px}
+.g .new{display:inline-block;font-size:13px;font-weight:800;color:var(--red);margin-left:6px}
+.places{display:flex;gap:6px;flex-wrap:wrap}
+.places select{min-width:0;width:118px;padding:0 6px}
+.bonus{margin-top:14px;padding-top:12px;border-top:2px dashed var(--line)}
+.brow{display:flex;flex-wrap:wrap;gap:8px}
+.bt{display:flex;align-items:center;gap:6px;background:var(--red2);border-radius:12px;padding:4px 6px 4px 12px;font-weight:700}
+.bt button{min-width:44px;padding:0}
+@media(max-width:700px){.g{grid-template-columns:minmax(0,1fr)}.places select{flex:1 1 90px;width:auto}}
+</style>
+<section class="band" id="plan"><div class="wrap">
+<h2>Night by night</h2>
+<p class="lead">Games follow who's in the house, using check-in dates from the trip expense sheet. Every team sends the number of players shown for each game, so a team with more people just rotates. Record the top three right here and the scoreboard updates for everyone.</p>
+<div class="nights" id="nights"></div>
+</div></section>
+
+<style>
+.brs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:18px}
+.br{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.br h3{font-size:24px;margin-bottom:4px}
+.br .sub{color:var(--mute);font-size:15px;margin:0 0 14px}
+.tree{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.col{display:grid;gap:12px;align-content:center}
+.col h4{margin:0;font:700 14px Nunito,sans-serif;color:var(--mute)}
+.match{border:1px solid var(--line);border-radius:14px;padding:8px;display:grid;gap:6px}
+.ml{font-weight:800;font-size:14px;color:var(--red)}
+.tb{width:100%;text-align:left;border-left:8px solid var(--c);font-weight:700}
+.tb.win{background:var(--c);color:#fff;border-color:var(--c)}
+.tbd{display:flex;align-items:center;min-height:44px;padding:0 12px;border:1px dashed var(--line);border-radius:10px;color:var(--mute);font-size:14px}
+.res{margin:12px 0 0;font-weight:700}
+.blink{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;background:var(--red);color:#fff;font-weight:800;text-decoration:none}
+@media(max-width:480px){.tree{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="brackets"><div class="wrap">
+<h2>Brackets</h2>
+<p class="lead">Head, Shoulders, Cup, Tic-Tac-Ho-Ho and Wig Snatching are head-to-head, so each runs as a four-team bracket. Tap the winner of each match. Once the final and the 3rd-place match are decided, the places go straight onto the scoreboard. Wig Snatching is seeded by the standings going into New Year's Eve, so the leader faces last place.</p>
+<div class="brs" id="brs"></div>
+</div></section>
+
+<style>
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-family:Fredoka,sans-serif;font-size:16px;background:var(--red);color:#fff}
+td:first-child{font-weight:800}
+td .new{display:block;font-size:13px;color:var(--red);font-weight:800}
+</style>
+<section class="band" id="games" style="background:var(--red2)"><div class="wrap">
+<h2>All games</h2>
+<p class="lead">Your 14 games plus 5 new ones, marked "New idea". Jingle Bell Swing is left out, as you asked.</p>
+<div><table class="stack"><thead><tr><th>Game</th><th>How to play</th><th>Supplies</th><th>Per team</th><th>Night</th></tr></thead><tbody id="gtable"></tbody></table></div>
+</div></section>
+
+<style>
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-bottom:22px}
+.rules div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.slips{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:12px}
+.slip{border:2px dashed var(--red);border-radius:12px;padding:14px;background:var(--card);font-weight:700}
+.slip span{display:block;font-size:13px;color:var(--mute);font-weight:800;margin-bottom:4px}
+</style>
+<section class="band" id="missions"><div class="wrap">
+<h2>Secret missions</h2>
+<p class="lead">Hand out one folded slip per person at New Year's Eve dinner, when all 13 of you are there. Write or screenshot these before dinner and keep this section closed at the table.</p>
+<div class="rules">
+<div><b>Pull it off unnoticed:</b> +2 for your team. Tap your team's + in the New Year's Eve section.</div>
+<div><b>Call someone out:</b> if you correctly guess another person's mission before they finish, your team gets +1 and theirs gets nothing.</div>
+<div><b>Deadline:</b> dessert. Reveal every mission once plates are cleared.</div>
+</div>
+<div class="slips" id="slips"></div>
+</div></section>
+
+<style>
+.shop{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px 24px;list-style:none;padding:0;margin:0}
+.shop li{border-bottom:1px solid var(--line);padding:8px 0;display:flex;justify-content:space-between;gap:12px}
+.shop li span{color:var(--mute);text-align:right}
+.note{margin-top:20px;background:var(--card);border-left:6px solid var(--red);border-radius:10px;padding:14px 16px}
+</style>
+<section class="band" id="shop" style="background:var(--red2)"><div class="wrap">
+<h2>Shopping list</h2>
+<p class="lead">Quantities assume four teams, with a little extra.</p>
+<div class="rules"><div><h3 style="font-size:22px;margin-bottom:6px">Pack tonight</h3><ul class="shop" id="shopPack" style="display:block"></ul></div><div><h3 style="font-size:22px;margin-bottom:6px">Buy in Winter Park</h3><ul class="shop" id="shopBuy" style="display:block"></ul></div></div>
+<div class="note"><b>House rules check:</b> candles, flour and cups of water are the messy ones. Look at the Airbnb's rules on open flames before Candle Blowout, and do Flour Pass and Reel It In on a trash bag or towel, or outside.</div>
+</div></section>
+
+<script>
+{
+const T=[
+ {id:'yeti',n:'Team Yeti',c:'var(--yeti)',m:['Daniel','Kate','Cody']},
+ {id:'ava',n:'Team Avalanche',c:'var(--ava)',m:['Ellie','Reid','Ben']},
+ {id:'bun',n:'Team Snow Bunnies',c:'var(--bun)',m:['Chad','Zannah','Abby']},
+ {id:'coco',n:'Team Hot Cocoa',c:'var(--coco)',m:['Caden','Kyle','Levi','Jaq']}
+];
+const P={Daniel:[29,33],Ellie:[29,33],Cody:[30,33],Chad:[29,33],Kate:[29,33],Caden:[29,33],Ben:[30,32],Abby:[30,32],Levi:[31,32],Jaq:[31,32],Zannah:[29,33],Reid:[29,33],Kyle:[29,33]};
+const N=[
+ {d:29,id:'d29',t:'Tue, Dec 29',n:'Opening night',x:1,date:[2026,11,29]},
+ {d:30,id:'d30',t:'Wed, Dec 30',n:'Minute-to-win-it night',x:1,date:[2026,11,30]},
+ {d:31,id:'d31',t:'Thu, Dec 31',n:'New Year\u2019s Eve grand finale',x:2,date:[2026,11,31],tag:'Double points'},
+ {d:32,id:'d1',t:'Fri, Jan 1',n:'Recovery day',x:0,date:[2027,0,1],tag:'Just for fun, no points'}
+];
+const here=d=>Object.keys(P).filter(k=>P[k][0]<=d&&d<P[k][1]);
+const G=[
+ {id:'hsc',n:'Head, Shoulders, Cup',night:'d29',k:1,w:'1 (bracket)',s:'1 solo cup',h:'Two players face each other with a cup between them. The caller shouts "head", "shoulders" or "cup". Touch the right spot, and on "cup" grab it first to win the round. Grab on a fake-out and you lose.'},
+ {id:'cane',n:'Candy Cane Slide and Drop',night:'d29',k:1,w:'2 (a pair)',s:'String, candy canes, empty beer bottles',h:'Partners tie one string between their hips with a candy cane hooked in the middle. Work together to lower the candy cane into a beer bottle on the floor. First pair to land it wins.'},
+ {id:'chim',n:'Chimney Drop',night:'d29',k:1,w:'1',s:'Hot dogs, string, paper towel tubes',h:'A hot dog hangs from a string tied around your waist. Stand a paper towel tube on the floor and drop the hot dog into it, no hands. Fastest wins.'},
+ {id:'ttt',n:'Tic-Tac-Ho-Ho',night:'d29',k:1,w:'2 (bracket)',s:'Hershey\u2019s Kisses in two colors, painter\u2019s tape',h:'Tape a tic-tac-toe grid at the end of the counter. Teams take turns sliding Kisses onto the grid; knocking the other team\u2019s out is allowed. Three in a row wins.'},
+ {id:'slide',n:'Cup Placing',night:'d30',k:1,w:'1',s:'Solo cups, painter\u2019s tape',h:'Stand behind the taped line and slide your cup down the table or floor. Furthest cup that stays on wins. Three tries each.'},
+ {id:'shake',n:'Snowball Shake',night:'d30',k:1,w:'1',s:'Empty tissue boxes, ping pong balls, string or a belt',h:'Tie a tissue box of ping pong balls behind your back. Shake out as many as you can in 1 minute, no hands.'},
+ {id:'undies',n:'Elf Undies',night:'d30',k:1,w:'1',s:'Oversized undies or boxers',h:'Pull a pair on over your clothes without using your hands. Fastest wins.'},
+ {id:'face',n:'Face-to-Face Stack Relay',night:'d30',k:1,w:'2 (a pair)',s:'Solo cups, tape for a start line',h:'Partners pinch a cup between their faces or bodies, walk 10 feet to the table and stack it. Most cups stacked in 1 minute wins.'},
+ {id:'reel',n:'Reel It In',night:'d30',k:1,w:'1',s:'Toilet paper, cups of water, a towel',h:'Unroll a foot of toilet paper with a cup of water on the far end. Roll the paper back up to pull the cup to your side without tearing it or spilling. Fastest wins.'},
+ {id:'wig',n:'Wig Snatching',night:'d31',k:1,w:'1 (bracket)',s:'2 or more cheap wigs',h:'Both players wear a wig. Snatch your opponent\u2019s wig while keeping yours on. Best of three.'},
+ {id:'candle',n:'Candle Blowout',night:'d31',k:1,w:'2 (a pair)',s:'Candles, lighter, paper plates',h:'One teammate holds a lit candle on a plate. The other holds a paper plate in their mouth and fans it up and down to put the flame out. First team to blow it out wins.'},
+ {id:'flour',n:'Flour Pass',night:'d29',k:1,w:'2 (a pair)',s:'Flour, paper plates, a trash bag underneath',h:'One player scoops flour from the full plate and hands it to their partner, who puts it on the empty plate. Most flour moved in 1 minute wins.'},
+ {id:'crush',n:'Blind Cup Crush',night:'d30',k:1,w:'1',s:'Blindfolds, 1 solo cup',h:'Put one cup somewhere on the floor. Blindfolded players start at the edges of the room, and the first to step on and crush it wins. Teammates can shout directions.'},
+ {id:'cookie',n:'Face the Cookie',night:'d29',k:1,nw:1,w:'1',s:'Oreos',h:'Put a cookie on your forehead and work it into your mouth with only your face. Most cookies in 1 minute wins.'},
+ {id:'mission',n:'Secret Mission Dinner',night:'d31',k:0,w:'Everyone',s:'Paper slips, a pen',h:'Everyone gets a secret mission on a folded slip at dinner. Score it with the bonus buttons below. Missions and rules are further down the page.'},
+ {id:'super',n:'2026 Superlatives',night:'d31',k:0,nw:1,w:'Everyone',s:'Paper and pens',h:'Around 11:30. Vote on "most likely to" awards for the year ahead (most likely to miss their flight, to adopt a dog in 2027, to fall asleep before midnight next year). Read the winners out before the countdown.'},
+ {id:'snowman',n:'Snowman Build-Off',night:'d1',k:0,nw:1,w:'Whole team',s:'Carrots, scarves, real snow',h:'20 minutes outside, then everyone votes. A good way to get moving after a late night.'},
+ {id:'resol',n:'Resolution Roulette',night:'d1',k:0,nw:1,w:'Everyone',s:'Paper slips, a hat',h:'Collect anonymous New Year\u2019s resolutions at midnight on NYE. Read them out at brunch before people check out, and guess who wrote each.'},
+ {id:'rematch',n:'Rematch Round',night:'d1',k:0,nw:1,w:'Anyone',s:'Whatever is left',h:'Losing team picks any game to replay for bragging rights.'}
+];
+const M=['Randomly whisper "it happened in 6" and carry on eating.','Casually mention penguins in conversation 3 times.','Don\u2019t say it, sing it: "Perhaps the Grinch isn\u2019t mean at all."','Get someone to give you a high five without asking for one.','Compliment the same person\u2019s hair 3 times.','Start a slow clap for something that doesn\u2019t deserve one.','Work the word "gondola" into 3 different sentences.','Convince someone to switch seats with you.','When someone passes you anything, say "the prophecy is fulfilled."','Get two people to say "cheers" at the same time.','Speak in a British accent for one full minute without explaining.','Tell a story about seeing a yeti as if it really happened to you.','Wear your napkin as a cape for a while and never mention it.','Get someone to say "snowboard" before you say it.','Wink at three different people during dinner.','Ask "did anyone else hear that?" and stare at the ceiling for 5 seconds.'];
+const S=[['Cheap wigs','2 to 4',1],['Oversized undies or boxers','4 pairs',1],['Blindfolds or bandanas','4',1],['Ping pong balls','about 40',1],['String or thin rope','1 roll',1],['Painter\u2019s tape','2 rolls',1],['Paper slips and pens','for missions, resolutions and votes',1],['Solo cups','about 60'],['Paper plates','1 pack'],['Candles and a lighter','4 candles; lighters can\u2019t go in a checked bag'],['Paper towel tubes','4, from rolls you use up'],['Candy canes','1 box'],['Empty beer bottles','4'],['Hot dogs','1 pack'],['Empty tissue boxes','4'],['Hershey\u2019s Kisses, two colors','1 bag each'],['Toilet paper','4 rolls'],['Flour','1 bag'],['Oreos','1 pack'],['Trash bags','a few'],['Carrots and old scarves','for snowmen']];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nightOf=id=>N.find(n=>n.id===id);
+const BRK={hsc:{o:['yeti','coco','ava','bun']},ttt:{o:['yeti','ava','bun','coco']},wig:{seeded:1}};
+let R={},B={},BR={};
+const tn=id=>((T.find(t=>t.id===id)||{}).n||'').replace('Team ','');
+const tc=id=>(T.find(t=>t.id===id)||{}).c||'var(--line)';
+
+document.getElementById('gtable').innerHTML=G.map(g=>`<tr><td>${esc(g.n)}${g.nw?'<span class="new">New idea</span>':''}</td><td>${esc(g.h)}</td><td>${esc(g.s)}</td><td>${esc(g.w)}</td><td>${esc(nightOf(g.night).t)}</td></tr>`).join('');
+document.getElementById('slips').innerHTML=M.map((m,i)=>`<div class="slip"><span>Mission ${i+1}${i<3?'':''}</span>${esc(m)}</div>`).join('');
+const li=([a,b])=>`<li>${esc(a)}<span>${esc(b)}</span></li>`;
+document.getElementById('shopPack').innerHTML=S.filter(x=>x[2]).map(li).join('');
+document.getElementById('shopBuy').innerHTML=S.filter(x=>!x[2]).map(li).join('');
+
+const now=new Date();const todayId=(N.find(n=>n.date[0]===now.getFullYear()&&n.date[1]===now.getMonth()&&n.date[2]===now.getDate())||{}).id;
+const opts=`<option value="">\u2014</option>`+T.map(t=>`<option value="${t.id}">${esc(t.n.replace('Team ',''))}</option>`).join('');
+document.getElementById('nights').innerHTML=N.map(n=>{
+ const h=here(n.d);
+ const gs=G.filter(g=>g.night===n.id);
+ return `<article class="night${n.id===todayId?' today':''}" id="n-${n.id}"><div class="nh"><h3>${esc(n.t)}: ${esc(n.n)}</h3>${n.tag?`<span class="tag">${esc(n.tag)}</span>`:''}</div>
+ <p class="here">${h.length} in the house: ${esc(h.join(', '))}${n.id==='d29'?'. Two per team tonight.':''}</p>
+ <ul class="gl">${gs.map(g=>`<li class="g"><div><b>${esc(g.n)}</b>${g.nw?'<span class="new">New idea</span>':''}<span class="meta">${esc(g.w)} per team \u00b7 ${esc(g.s)}</span></div>${BRK[g.id]?`<div class="places"><a class="blink" href="#br-${g.id}">Open the bracket</a></div>`:g.k&&n.x?`<div class="places">${[1,2,3].map(p=>`<label class="sr" style="display:contents"><select id="s-${g.id}-${p}" data-g="${g.id}" data-p="${p}" aria-label="${esc(g.n)} place ${p}"><option value="">${p===1?'1st':p===2?'2nd':'3rd'}</option>${T.map(t=>`<option value="${t.id}">${esc(t.n.replace('Team ',''))}</option>`).join('')}</select></label>`).join('')}</div>`:''}</li>`).join('')}</ul>
+ ${n.id==='d31'?`<div class="bonus"><b>Secret mission bonus points</b><div class="brow" style="margin-top:8px">${T.map(t=>`<div class="bt" style="border-left:6px solid ${t.c}">${esc(t.n.replace('Team ',''))} <span id="b-${t.id}">0</span><button data-b="${t.id}" data-v="-1" aria-label="Remove a point from ${esc(t.n)}">\u2212</button><button data-b="${t.id}" data-v="1" aria-label="Add a point to ${esc(t.n)}">+</button></div>`).join('')}</div></div>`:''}
+ </article>`}).join('');
+
+const total=id=>{let s=0;for(const g of G){const r=R[g.id];if(!r)continue;const x=nightOf(g.night).x;if(r.p1===id)s+=3*x;if(r.p2===id)s+=2*x;if(r.p3===id)s+=1*x}return s+(B[id]||0)};
+function draw(){
+ const tot=T.map(t=>[t.id,total(t.id)]);const sorted=[...tot].sort((a,b)=>b[1]-a[1]);
+ const rankOf=id=>sorted.findIndex(x=>x[0]===id)+1;const top=sorted[0][1];
+ document.getElementById('board').innerHTML=T.map(t=>{const v=total(t.id);const r=rankOf(t.id);const ties=tot.filter(x=>x[1]===v).length>1;
+  return `<div class="team${v===top&&top>0?' lead1':''}" style="--c:${t.c}"><div class="top"><h3>${esc(t.n)}</h3><span class="rank">${top>0?(v===top?'Leading':(ties?'Tied ':'')+['','1st','2nd','3rd','4th'][r]):'Ready'}</span></div><div class="pts">${v} <small>point${v===1?'':'s'}</small></div><ul class="who">${t.m.map(p=>`<li>${esc(p)}<span>${P[p][1]-P[p][0]} night${P[p][1]-P[p][0]>1?'s':''}, from Dec ${P[p][0]}</span></li>`).join('')}</ul></div>`}).join('');
+ for(const g of G)for(const p of[1,2,3]){const el=document.getElementById(`s-${g.id}-${p}`);if(el&&document.activeElement!==el)el.value=(R[g.id]||{})['p'+p]||''}
+ for(const t of T){const el=document.getElementById('b-'+t.id);if(el)el.textContent=B[t.id]||0}
+ drawBr();
+}
+function seeds(gid){const b=BR[gid];if(b&&b.o&&b.o.length===4)return b.o;const k=BRK[gid];if(!k.seeded)return k.o;const s=T.map(t=>[t.id,total(t.id)]).sort((a,c)=>c[1]-a[1]).map(x=>x[0]);return[s[0],s[3],s[1],s[2]]}
+function drawBr(){
+ const el=document.getElementById('brs');if(!el)return;
+ const ph={f:'Semifinal winner',t:'Semifinal loser'};
+ el.innerHTML=Object.keys(BRK).map(gid=>{
+  const g=G.find(x=>x.id===gid),nt=nightOf(g.night),o=seeds(gid),b=BR[gid]||{};
+  const lose=(m,w)=>w?m.find(x=>x!==w):'';const m1=[o[0],o[1]],m2=[o[2],o[3]];
+  const list=[['s1','Semifinal 1',m1],['s2','Semifinal 2',m2],['f','Final',[b.s1||'',b.s2||'']],['t','3rd place',[lose(m1,b.s1),lose(m2,b.s2)]]];
+  const card=([k,lab,pair])=>`<div class="match"><span class="ml">${lab}</span>${pair.map(id=>id&&(k[0]==='s'||(b.s1&&b.s2))?`<button class="tb${b[k]===id?' win':''}" data-br="${gid}" data-k="${k}" data-t="${id}" style="--c:${tc(id)}" aria-pressed="${b[k]===id}">${esc(tn(id))}</button>`:`<span class="tbd">${ph[k]}</span>`).join('')}</div>`;
+  const r=R[gid]||{};const res=r.p1?`1st ${esc(tn(r.p1))} \u00b7 2nd ${esc(tn(r.p2))}${r.p3?` \u00b7 3rd ${esc(tn(r.p3))}`:''}`:'Not played yet';
+  return `<article class="br" id="br-${gid}"><h3>${esc(g.n)}</h3><p class="sub">${esc(nt.t)} \u00b7 ${esc(g.w.replace(' (bracket)',''))} per team${nt.x>1?' \u00b7 double points':''}</p><div class="tree"><div class="col"><h4>Semifinals</h4>${card(list[0])}${card(list[1])}</div><div class="col"><h4>Medal matches</h4>${card(list[2])}${card(list[3])}</div></div><p class="res">${res}</p></article>`}).join('');
+}
+draw();
+
+let db=null,mode='local';
+const syncEl=document.getElementById('sync');
+function loadLocal(){try{const d=JSON.parse(localStorage.getItem('wpg')||'{}');R=d.R||{};B=d.B||{};BR=d.BR||{}}catch(e){}}
+function saveLocal(){try{localStorage.setItem('wpg',JSON.stringify({R,B,BR}))}catch(e){}}
+const timer=setTimeout(()=>{if(mode==='local'){loadLocal();draw();syncEl.textContent='Scores are saving on this device only right now.'}},10000);
+
+async function writeGame(gid){
+ const r=R[gid]||{};const empty=!r.p1&&!r.p2&&!r.p3;
+ if(mode==='db'){try{const ref=db.doc('results/'+gid);empty?await ref.delete():await ref.set({p1:r.p1||'',p2:r.p2||'',p3:r.p3||''})}catch(e){syncEl.textContent='That score didn\u2019t save. Check your connection and try again.'}}
+ else saveLocal();
+}
+async function writeBonus(tid){
+ if(mode==='db'){try{await db.doc('bonus/'+tid).set({pts:B[tid]||0})}catch(e){syncEl.textContent='That point didn\u2019t save. Try again.'}}
+ else saveLocal();
+}
+document.getElementById('nights').addEventListener('change',e=>{
+ const s=e.target;if(!s.dataset.g)return;const gid=s.dataset.g;const r={...(R[gid]||{})};
+ if(s.value)for(const p of[1,2,3])if(p!=s.dataset.p&&r['p'+p]===s.value)r['p'+p]='';
+ r['p'+s.dataset.p]=s.value;R[gid]=r;draw();writeGame(gid);
+});
+document.getElementById('nights').addEventListener('click',e=>{
+ const b=e.target.closest('button[data-b]');if(!b)return;const t=b.dataset.b;B[t]=Math.max(0,(B[t]||0)+Number(b.dataset.v));draw();writeBonus(t);
+});
+
+async function writeBracket(gid){
+ const b=BR[gid]||{};const empty=!b.s1&&!b.s2&&!b.f&&!b.t;
+ if(mode==='db'){try{const ref=db.doc('brackets/'+gid);empty?await ref.delete():await ref.set({o:b.o||[],s1:b.s1||'',s2:b.s2||'',f:b.f||'',t:b.t||''})}catch(e){syncEl.textContent='That pick didn\u2019t save. Try again.'}}
+ else saveLocal();
+}
+document.getElementById('brs').addEventListener('click',e=>{
+ const x=e.target.closest('button[data-br]');if(!x)return;
+ const gid=x.dataset.br,k=x.dataset.k,id=x.dataset.t;const b={...(BR[gid]||{})};
+ if(!b.o||b.o.length!==4)b.o=seeds(gid);
+ b[k]=b[k]===id?'':id;if(k==='s1'||k==='s2'){b.f='';b.t=''}
+ if(!b.s1&&!b.s2&&!b.f&&!b.t)delete b.o;
+ BR[gid]=b;const fin=[b.s1,b.s2];
+ R[gid]={p1:b.f||'',p2:b.f?(fin.find(v=>v!==b.f)||''):'',p3:b.t||''};
+ draw();writeBracket(gid);writeGame(gid);
+});
+(async()=>{
+ try{db=await window.claude?.use?.('db')}catch(e){db=null}
+ if(!db){clearTimeout(timer);mode='local';loadLocal();draw();syncEl.textContent='Scores are saving on this device only right now.';return}
+ mode='db';let got=0;
+ const done=()=>{if(++got>=3){clearTimeout(timer);syncEl.textContent='Scores sync live for everyone who opens this page.'}};
+ db.collection('results').onSnapshot(snap=>{const n={};for(const d of snap.docs)n[d.id]=d.data();R=n;draw();done()},()=>{syncEl.textContent='Couldn\u2019t load scores. Reload to try again.'});
+ db.collection('bonus').onSnapshot(snap=>{const n={};for(const d of snap.docs)n[d.id]=(d.data()||{}).pts||0;B=n;draw();done()},()=>{});
+ db.collection('brackets').onSnapshot(snap=>{const n={};for(const d of snap.docs)n[d.id]=d.data();BR=n;draw();done()},()=>{});
+})();
+
+const sv=document.getElementById('snow');
+const ro=new ResizeObserver(()=>{const w=sv.clientWidth,h=sv.clientHeight;let s='',seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;for(let i=0;i<70;i++){s+=`<circle cx="${(rnd()*w).toFixed(1)}" cy="${(rnd()*h).toFixed(1)}" r="${(1+rnd()*3).toFixed(1)}" fill="#fff"/>`}sv.innerHTML=s});
+ro.observe(sv);
+}
+</script>
+</body>
+</html>

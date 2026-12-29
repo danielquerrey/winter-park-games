@@ -86,7 +86,7 @@ nav.links a{color:var(--ink);text-decoration:none;font-weight:700;padding:8px 12
 </style>
 <section class="band" id="plan"><div class="wrap">
 <h2>Night by night</h2>
-<p class="lead">Games follow who's in the house, using check-in dates from the trip expense sheet. Every team sends the number of players shown for each game, so a team with more people just rotates. Record the top three right here and the scoreboard updates for everyone.</p>
+<p class="lead">Games follow who's in the house, using check-in dates from the trip expense sheet. Under each game is who plays for each team, picked so everyone gets a similar number of turns on the nights they're here. Swap players freely; points go to the team either way. Record the top three right here and the scoreboard updates for everyone.</p>
 <div class="nights" id="nights"></div>
 </div></section>
 
@@ -159,6 +159,9 @@ td .new{display:block;font-size:13px;color:var(--red);font-weight:800}
 
 <style>
 .gcards{display:none}
+.lu{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:14px;font-weight:700}
+.lu span{border-left:4px solid var(--c);padding-left:6px}
+.pl{font-weight:600;color:var(--mute);font-size:14px}.tb.win .pl{color:#fff}
 nav.links a{flex:none}
 .gc{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
 .gc summary{padding:12px 14px;min-height:44px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -231,6 +234,24 @@ const M=['Randomly whisper "it happened in 6" and carry on eating.','Casually me
 const S=[['Cheap wigs','2 to 4',1],['Oversized undies or boxers','4 pairs',1],['Blindfolds or bandanas','4',1],['Ping pong balls','about 40',1],['String or thin rope','1 roll',1],['Painter\u2019s tape','2 rolls',1],['Paper slips and pens','for missions, resolutions and votes',1],['Solo cups','about 60'],['Paper plates','1 pack'],['Candles and a lighter','4 candles; lighters can\u2019t go in a checked bag'],['Paper towel tubes','4, from rolls you use up'],['Candy canes','1 box'],['Empty beer bottles','4'],['Hot dogs','1 pack'],['Empty tissue boxes','4'],['Hershey\u2019s Kisses, two colors','1 bag each'],['Toilet paper','4 rolls'],['Flour','1 bag'],['Oreos','1 pack'],['Trash bags','a few'],['Carrots and old scarves','for snowmen']];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nightOf=id=>N.find(n=>n.id===id);
+const DK='Daniel & Kate',ER='Ellie & Reid',CZ='Chad & Zannah',CK='Caden & Kyle';
+const L={
+ hsc:{yeti:'Daniel',ava:'Ellie',bun:'Zannah',coco:'Caden'},
+ cane:{yeti:DK,ava:ER,bun:CZ,coco:CK},
+ chim:{yeti:'Kate',ava:'Reid',bun:'Chad',coco:'Kyle'},
+ ttt:{yeti:DK,ava:ER,bun:CZ,coco:CK},
+ flour:{yeti:DK,ava:ER,bun:CZ,coco:CK},
+ cookie:{yeti:'Kate',ava:'Reid',bun:'Zannah',coco:'Kyle'},
+ slide:{yeti:'Cody',ava:'Ben',bun:'Abby',coco:'Caden'},
+ shake:{yeti:'Cody',ava:'Ben',bun:'Abby',coco:'Kyle'},
+ undies:{yeti:'Cody',ava:'Ben',bun:'Abby',coco:'Caden'},
+ face:{yeti:'Cody & Kate',ava:'Ben & Ellie',bun:'Abby & Chad',coco:CK},
+ reel:{yeti:'Daniel',ava:'Reid',bun:'Zannah',coco:'Kyle'},
+ crush:{yeti:'Daniel',ava:'Ellie',bun:'Chad',coco:'Caden'},
+ wig:{yeti:'Daniel',ava:'Ben',bun:'Abby',coco:'Jaq'},
+ candle:{yeti:'Cody & Kate',ava:ER,bun:CZ,coco:'Jaq & Kyle'}
+};
+const lu=gid=>L[gid]?`<span class="lu">${T.map(t=>L[gid][t.id]?`<span style="--c:${t.c}">${esc(L[gid][t.id])}</span>`:'').join('')}</span>`:'';
 const BRK={hsc:{o:['yeti','coco','ava','bun']},ttt:{o:['yeti','ava','bun','coco']},wig:{seeded:1}};
 let R={},B={},BR={};
 const tn=id=>((T.find(t=>t.id===id)||{}).n||'').replace('Team ','');
@@ -250,7 +271,7 @@ document.getElementById('nights').innerHTML=N.map(n=>{
  const gs=G.filter(g=>g.night===n.id);
  return `<article class="night${n.id===todayId?' today':''}" id="n-${n.id}"><div class="nh"><h3>${esc(n.t)}: ${esc(n.n)}</h3>${n.tag?`<span class="tag">${esc(n.tag)}</span>`:''}</div>
  <p class="here">${h.length} in the house: ${esc(h.join(', '))}${n.id==='d29'?'. Two per team tonight.':''}</p>
- <ul class="gl">${gs.map(g=>`<li class="g"><div><b>${esc(g.n)}</b>${g.nw?'<span class="new">New idea</span>':''}<span class="meta">${esc(g.w)} per team \u00b7 ${esc(g.s)}</span></div>${BRK[g.id]?`<div class="places"><a class="blink" href="#br-${g.id}">Open the bracket</a></div>`:g.k&&n.x?`<div class="places">${[1,2,3].map(p=>`<label class="sr" style="display:contents"><select id="s-${g.id}-${p}" data-g="${g.id}" data-p="${p}" aria-label="${esc(g.n)} place ${p}"><option value="">${p===1?'1st':p===2?'2nd':'3rd'}</option>${T.map(t=>`<option value="${t.id}">${esc(t.n.replace('Team ',''))}</option>`).join('')}</select></label>`).join('')}</div>`:''}</li>`).join('')}</ul>
+ <ul class="gl">${gs.map(g=>`<li class="g"><div><b>${esc(g.n)}</b>${g.nw?'<span class="new">New idea</span>':''}<span class="meta">${esc(g.w)} per team \u00b7 ${esc(g.s)}</span>${lu(g.id)}</div>${BRK[g.id]?`<div class="places"><a class="blink" href="#br-${g.id}">Open the bracket</a></div>`:g.k&&n.x?`<div class="places">${[1,2,3].map(p=>`<label class="sr" style="display:contents"><select id="s-${g.id}-${p}" data-g="${g.id}" data-p="${p}" aria-label="${esc(g.n)} place ${p}"><option value="">${p===1?'1st':p===2?'2nd':'3rd'}</option>${T.map(t=>`<option value="${t.id}">${esc(t.n.replace('Team ',''))}</option>`).join('')}</select></label>`).join('')}</div>`:''}</li>`).join('')}</ul>
  ${n.id==='d31'?`<div class="bonus"><b>Secret mission bonus points</b><div class="brow" style="margin-top:8px">${T.map(t=>`<div class="bt" style="border-left:6px solid ${t.c}">${esc(t.n.replace('Team ',''))} <span id="b-${t.id}">0</span><button data-b="${t.id}" data-v="-1" aria-label="Remove a point from ${esc(t.n)}">\u2212</button><button data-b="${t.id}" data-v="1" aria-label="Add a point to ${esc(t.n)}">+</button></div>`).join('')}</div></div>`:''}
  </article>`}).join('');
 
@@ -272,7 +293,7 @@ function drawBr(){
   const g=G.find(x=>x.id===gid),nt=nightOf(g.night),o=seeds(gid),b=BR[gid]||{};
   const lose=(m,w)=>w?m.find(x=>x!==w):'';const m1=[o[0],o[1]],m2=[o[2],o[3]];
   const list=[['s1','Semifinal 1',m1],['s2','Semifinal 2',m2],['f','Final',[b.s1||'',b.s2||'']],['t','3rd place',[lose(m1,b.s1),lose(m2,b.s2)]]];
-  const card=([k,lab,pair])=>`<div class="match"><span class="ml">${lab}</span>${pair.map(id=>id&&(k[0]==='s'||(b.s1&&b.s2))?`<button class="tb${b[k]===id?' win':''}" data-br="${gid}" data-k="${k}" data-t="${id}" style="--c:${tc(id)}" aria-pressed="${b[k]===id}">${esc(tn(id))}</button>`:`<span class="tbd">${ph[k]}</span>`).join('')}</div>`;
+  const card=([k,lab,pair])=>`<div class="match"><span class="ml">${lab}</span>${pair.map(id=>id&&(k[0]==='s'||(b.s1&&b.s2))?`<button class="tb${b[k]===id?' win':''}" data-br="${gid}" data-k="${k}" data-t="${id}" style="--c:${tc(id)}" aria-pressed="${b[k]===id}">${esc(tn(id))}${L[gid]&&L[gid][id]?` <span class="pl">${esc(L[gid][id])}</span>`:''}</button>`:`<span class="tbd">${ph[k]}</span>`).join('')}</div>`;
   const r=R[gid]||{};const res=r.p1?`1st ${esc(tn(r.p1))} \u00b7 2nd ${esc(tn(r.p2))}${r.p3?` \u00b7 3rd ${esc(tn(r.p3))}`:''}`:'Not played yet';
   return `<article class="br" id="br-${gid}"><h3>${esc(g.n)}</h3><p class="sub">${esc(nt.t)} \u00b7 ${esc(g.w.replace(' (bracket)',''))} per team${nt.x>1?' \u00b7 double points':''}</p><div class="tree"><div class="col"><h4>Semifinals</h4>${card(list[0])}${card(list[1])}</div><div class="col"><h4>Medal matches</h4>${card(list[2])}${card(list[3])}</div></div><p class="res">${res}</p></article>`}).join('');
 }

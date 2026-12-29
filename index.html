@@ -61,7 +61,7 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(
 nav.links{display:flex;gap:8px;flex-wrap:nowrap;padding:10px max(5vw,16px);background:var(--card);border-bottom:1px solid var(--line)}
 nav.links a{color:var(--ink);text-decoration:none;font-weight:700;padding:8px 12px;border-radius:999px;background:var(--red2);white-space:nowrap}
 </style>
-<nav class="links scroll" aria-label="Sections"><a href="#plan">Night by night</a><a href="#brackets">Brackets</a><a href="#games">All games</a><a href="#missions">Secret missions</a><a href="#shop">Shopping list</a></nav>
+<nav class="links scroll" aria-label="Sections"><a href="#plan">Night by night</a><a href="#who">Who plays what</a><a href="#brackets">Brackets</a><a href="#games">All games</a><a href="#missions">Secret missions</a><a href="#shop">Shopping list</a></nav>
 
 <style>
 .nights{display:grid;gap:18px}
@@ -88,6 +88,12 @@ nav.links a{color:var(--ink);text-decoration:none;font-weight:700;padding:8px 12
 <h2>Night by night</h2>
 <p class="lead">Games follow who's in the house, using check-in dates from the trip expense sheet. Under each game is who plays for each team, picked so everyone gets a similar number of turns on the nights they're here. Swap players freely; points go to the team either way. Record the top three right here and the scoreboard updates for everyone.</p>
 <div class="nights" id="nights"></div>
+</div></section>
+
+<section class="band" id="who" style="background:var(--red2)"><div class="wrap">
+<h2>Who plays what</h2>
+<p class="lead">Everyone plays at least one game every night they're here, plus the Secret Mission Dinner on New Year's Eve. People who arrive later pick up more solo games once they get there.</p>
+<div><table class="stack"><thead><tr><th>Player</th><th>Tue, Dec 29</th><th>Wed, Dec 30</th><th>Thu, Dec 31</th><th>Games</th></tr></thead><tbody id="whob"></tbody></table></div>
 </div></section>
 
 <style>
@@ -243,12 +249,12 @@ const L={
  flour:{yeti:DK,ava:ER,bun:CZ,coco:CK},
  cookie:{yeti:'Kate',ava:'Reid',bun:'Zannah',coco:'Kyle'},
  slide:{yeti:'Cody',ava:'Ben',bun:'Abby',coco:'Jaq'},
- shake:{yeti:'Cody',ava:'Ben',bun:'Abby',coco:'Kyle'},
+ shake:{yeti:'Cody',ava:'Ben',bun:'Abby',coco:'Jaq'},
  undies:{yeti:'Cody',ava:'Ben',bun:'Abby',coco:'Jaq'},
  face:{yeti:'Cody & Kate',ava:'Ben & Ellie',bun:'Abby & Chad',coco:CK},
  reel:{yeti:'Daniel',ava:'Reid',bun:'Zannah',coco:'Jaq'},
  crush:{yeti:'Daniel',ava:'Ellie',bun:'Chad',coco:'Caden'},
- wig:{yeti:'Daniel',ava:'Ben',bun:'Abby',coco:'Jaq'},
+ wig:{yeti:'Daniel',ava:'Ben',bun:'Abby',coco:'Kyle'},
  candle:{yeti:'Cody & Kate',ava:ER,bun:CZ,coco:'Jaq & Caden'}
 };
 const lu=gid=>L[gid]?`<span class="lu">${T.map(t=>L[gid][t.id]?`<span style="--c:${t.c}">${esc(L[gid][t.id])}</span>`:'').join('')}</span>`:'';
@@ -258,6 +264,10 @@ const tn=id=>((T.find(t=>t.id===id)||{}).n||'').replace('Team ','');
 const tc=id=>(T.find(t=>t.id===id)||{}).c||'var(--line)';
 
 document.getElementById('gtable').innerHTML=G.map(g=>`<tr><td>${esc(g.n)}${g.nw?'<span class="new">New idea</span>':''}</td><td>${esc(g.h)}</td><td>${esc(g.s)}</td><td>${esc(g.w)}</td><td>${esc(nightOf(g.night).t)}</td></tr>`).join('');
+document.getElementById('whob').innerHTML=T.flatMap(t=>t.m.map(p=>{
+ const cells=N.slice(0,3).map(n=>{const inH=P[p][0]<=n.d&&n.d<P[p][1];const gs=G.filter(g=>g.night===n.id&&L[g.id]&&(L[g.id][t.id]||'').split(' & ').includes(p)).map(g=>g.n);return{inH,gs}});
+ const tot=cells.reduce((a,c)=>a+c.gs.length,0);
+ return `<tr><td><span style="border-left:4px solid ${t.c};padding-left:8px">${esc(p)}</span></td>${cells.map(c=>`<td>${c.inH?(c.gs.length?esc(c.gs.join(', ')):'\u2014'):'<span style="color:var(--mute)">Not here yet</span>'}</td>`).join('')}<td>${tot}</td></tr>`})).join('');
 document.getElementById('gcards').innerHTML=[...G].sort((a,b)=>N.findIndex(n=>n.id===a.night)-N.findIndex(n=>n.id===b.night)).map(g=>`<details class="gc"><summary><b>${esc(g.n)}</b><span>${esc(nightOf(g.night).t)}</span></summary><p>${g.nw?'<b>New idea.</b> ':''}${esc(g.h)}</p><p><b>Supplies:</b> ${esc(g.s)}<br><b>Per team:</b> ${esc(g.w)}</p></details>`).join('');
 document.getElementById('slips').innerHTML=M.map((m,i)=>`<div class="slip"><span>Mission ${i+1}${i<3?'':''}</span>${esc(m)}</div>`).join('');
 const li=([a,b])=>`<li>${esc(a)}<span>${esc(b)}</span></li>`;

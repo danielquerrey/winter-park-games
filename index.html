@@ -127,7 +127,7 @@ td .new{display:block;font-size:13px;color:var(--red);font-weight:800}
 </style>
 <section class="band" id="games" style="background:var(--red2)"><div class="wrap">
 <h2>All games</h2>
-<p class="lead">Your 14 games plus 5 new ones, marked "New idea". Jingle Bell Swing is left out, as you asked.</p>
+<p class="lead">Your 14 games plus 4 new ones, marked "New idea". Jingle Bell Swing is left out, as you asked.</p>
 <div class="gcards" id="gcards"></div>
 <div class="gtab"><table class="stack"><thead><tr><th>Game</th><th>How to play</th><th>Supplies</th><th>Per team</th><th>Night</th></tr></thead><tbody id="gtable"></tbody></table></div>
 </div></section>
@@ -229,7 +229,6 @@ const G=[
  {id:'candle',n:'Candle Blowout',night:'d31',k:1,w:'2 (a pair)',s:'Candles, lighter, paper plates',h:'One teammate holds a lit candle on a plate. The other holds a paper plate in their mouth and fans it up and down to put the flame out. First team to blow it out wins.'},
  {id:'flour',n:'Flour Pass',night:'d29',k:1,w:'2 (a pair)',s:'Flour, paper plates, a trash bag underneath',h:'One player scoops flour from the full plate and hands it to their partner, who puts it on the empty plate. Most flour moved in 1 minute wins.'},
  {id:'crush',n:'Blind Cup Crush',night:'d30',k:1,w:'1',s:'Blindfolds, 1 solo cup',h:'Put one cup somewhere on the floor. Blindfolded players start at the edges of the room, and the first to step on and crush it wins. Teammates can shout directions.'},
- {id:'cookie',n:'Face the Cookie',night:'d29',k:1,nw:1,w:'1',s:'Oreos',h:'Put a cookie on your forehead and work it into your mouth with only your face. Most cookies in 1 minute wins.'},
  {id:'mission',n:'Secret Mission Dinner',night:'d31',k:0,w:'Everyone',s:'Paper slips, a pen',h:'Everyone gets a secret mission on a folded slip at dinner. Score it with the bonus buttons below. Missions and rules are further down the page.'},
  {id:'super',n:'2026 Superlatives',night:'d31',k:0,nw:1,w:'Everyone',s:'Paper and pens',h:'Around 11:30. Vote on "most likely to" awards for the year ahead (most likely to miss their flight, to adopt a dog in 2027, to fall asleep before midnight next year). Read the winners out before the countdown.'},
  {id:'snowman',n:'Snowman Build-Off',night:'d1',k:0,nw:1,w:'Whole team',s:'Carrots, scarves, real snow',h:'20 minutes outside, then everyone votes. A good way to get moving after a late night.'},
@@ -237,7 +236,7 @@ const G=[
  {id:'rematch',n:'Rematch Round',night:'d1',k:0,nw:1,w:'Anyone',s:'Whatever is left',h:'Losing team picks any game to replay for bragging rights.'}
 ];
 const M=['Randomly whisper "it happened in 6" and carry on eating.','Casually mention penguins in conversation 3 times.','Don\u2019t say it, sing it: "Perhaps the Grinch isn\u2019t mean at all."','Get someone to give you a high five without asking for one.','Compliment the same person\u2019s hair 3 times.','Start a slow clap for something that doesn\u2019t deserve one.','Work the word "gondola" into 3 different sentences.','Convince someone to switch seats with you.','When someone passes you anything, say "the prophecy is fulfilled."','Get two people to say "cheers" at the same time.','Speak in a British accent for one full minute without explaining.','Tell a story about seeing a yeti as if it really happened to you.','Wear your napkin as a cape for a while and never mention it.','Get someone to say "snowboard" before you say it.','Wink at three different people during dinner.','Ask "did anyone else hear that?" and stare at the ceiling for 5 seconds.'];
-const S=[['Cheap wigs','2 to 4',1],['Oversized undies or boxers','4 pairs',1],['Blindfolds or bandanas','4',1],['Ping pong balls','about 40',1],['String or thin rope','1 roll',1],['Painter\u2019s tape','2 rolls',1],['Paper slips and pens','for missions, resolutions and votes',1],['Solo cups','about 60'],['Paper plates','1 pack'],['Candles and a lighter','4 candles; lighters can\u2019t go in a checked bag'],['Paper towel tubes','4, from rolls you use up'],['Candy canes','1 box'],['Empty beer bottles','4'],['Hot dogs','1 pack'],['Empty tissue boxes','4'],['Hershey\u2019s Kisses, two colors','1 bag each'],['Toilet paper','4 rolls'],['Flour','1 bag'],['Oreos','1 pack'],['Trash bags','a few'],['Carrots and old scarves','for snowmen']];
+const S=[['Cheap wigs','2 to 4',1],['Oversized undies or boxers','4 pairs',1],['Blindfolds or bandanas','4',1],['Ping pong balls','about 40',1],['String or thin rope','1 roll',1],['Painter\u2019s tape','2 rolls',1],['Paper slips and pens','for missions, resolutions and votes',1],['Solo cups','about 60'],['Paper plates','1 pack'],['Candles and a lighter','4 candles; lighters can\u2019t go in a checked bag'],['Paper towel tubes','4, from rolls you use up'],['Candy canes','1 box'],['Empty beer bottles','4'],['Hot dogs','1 pack'],['Empty tissue boxes','4'],['Hershey\u2019s Kisses, two colors','1 bag each'],['Toilet paper','4 rolls'],['Flour','1 bag'],['Trash bags','a few'],['Carrots and old scarves','for snowmen']];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nightOf=id=>N.find(n=>n.id===id);
 const DK='Daniel & Kate',ER='Ellie & Reid',CZ='Chad & Zannah',CK='Caden & Kyle';
@@ -247,7 +246,6 @@ const L={
  chim:{yeti:'Cody',ava:'Reid',bun:'Chad',coco:'Kyle'},
  ttt:{yeti:'Cody & Kate',ava:ER,bun:CZ,coco:CK},
  flour:{yeti:'Cody & Daniel',ava:ER,bun:CZ,coco:CK},
- cookie:{yeti:'Kate',ava:'Reid',bun:'Zannah',coco:'Kyle'},
  slide:{yeti:'Cody',ava:'Ben',bun:'Abby',coco:'Jaq'},
  shake:{yeti:'Daniel',ava:'Ben',bun:'Abby',coco:'Jaq'},
  undies:{yeti:'Daniel',ava:'Ellie',bun:'Chad',coco:'Caden'},

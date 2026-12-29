@@ -201,7 +201,7 @@ const T=[
  {id:'bun',n:'Team Snow Bunnies',c:'var(--bun)',m:['Chad','Zannah','Abby']},
  {id:'coco',n:'Team Hot Cocoa',c:'var(--coco)',m:['Caden','Kyle','Jaq']}
 ];
-const P={Daniel:[29,33],Ellie:[29,33],Cody:[30,33],Chad:[29,33],Kate:[29,33],Caden:[29,33],Ben:[30,32],Abby:[30,32],Jaq:[31,32],Zannah:[29,33],Reid:[29,33],Kyle:[29,33]};
+const P={Daniel:[29,33],Ellie:[29,33],Cody:[30,33],Chad:[29,33],Kate:[29,33],Caden:[29,33],Ben:[30,32],Abby:[30,32],Jaq:[30,32],Zannah:[29,33],Reid:[29,33],Kyle:[29,33]};
 const N=[
  {d:29,id:'d29',t:'Tue, Dec 29',n:'Opening night',x:1,date:[2026,11,29]},
  {d:30,id:'d30',t:'Wed, Dec 30',n:'Minute-to-win-it night',x:1,date:[2026,11,30]},
@@ -242,14 +242,14 @@ const L={
  ttt:{yeti:DK,ava:ER,bun:CZ,coco:CK},
  flour:{yeti:DK,ava:ER,bun:CZ,coco:CK},
  cookie:{yeti:'Kate',ava:'Reid',bun:'Zannah',coco:'Kyle'},
- slide:{yeti:'Cody',ava:'Ben',bun:'Abby',coco:'Caden'},
+ slide:{yeti:'Cody',ava:'Ben',bun:'Abby',coco:'Jaq'},
  shake:{yeti:'Cody',ava:'Ben',bun:'Abby',coco:'Kyle'},
- undies:{yeti:'Cody',ava:'Ben',bun:'Abby',coco:'Caden'},
+ undies:{yeti:'Cody',ava:'Ben',bun:'Abby',coco:'Jaq'},
  face:{yeti:'Cody & Kate',ava:'Ben & Ellie',bun:'Abby & Chad',coco:CK},
- reel:{yeti:'Daniel',ava:'Reid',bun:'Zannah',coco:'Kyle'},
+ reel:{yeti:'Daniel',ava:'Reid',bun:'Zannah',coco:'Jaq'},
  crush:{yeti:'Daniel',ava:'Ellie',bun:'Chad',coco:'Caden'},
  wig:{yeti:'Daniel',ava:'Ben',bun:'Abby',coco:'Jaq'},
- candle:{yeti:'Cody & Kate',ava:ER,bun:CZ,coco:'Jaq & Kyle'}
+ candle:{yeti:'Cody & Kate',ava:ER,bun:CZ,coco:'Jaq & Caden'}
 };
 const lu=gid=>L[gid]?`<span class="lu">${T.map(t=>L[gid][t.id]?`<span style="--c:${t.c}">${esc(L[gid][t.id])}</span>`:'').join('')}</span>`:'';
 const BRK={hsc:{o:['yeti','coco','ava','bun']},ttt:{o:['yeti','ava','bun','coco']},wig:{seeded:1}};

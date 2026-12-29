@@ -280,7 +280,7 @@ document.getElementById('nights').innerHTML=N.map(n=>{
  const h=here(n.d);
  const gs=G.filter(g=>g.night===n.id);
  return `<article class="night${n.id===todayId?' today':''}" id="n-${n.id}"><div class="nh"><h3>${esc(n.t)}: ${esc(n.n)}</h3>${n.tag?`<span class="tag">${esc(n.tag)}</span>`:''}</div>
- <p class="here">${h.length} in the house: ${esc(h.join(', '))}${n.id==='d29'?'. Two per team tonight.':''}</p>
+ <p class="here">${h.length} in the house: ${esc(h.join(', '))}</p>
  <ul class="gl">${gs.map(g=>`<li class="g"><div><b>${esc(g.n)}</b>${g.nw?'<span class="new">New idea</span>':''}<span class="meta">${esc(g.w)} per team \u00b7 ${esc(g.s)}</span>${lu(g.id)}</div>${BRK[g.id]?`<div class="places"><a class="blink" href="#br-${g.id}">Open the bracket</a></div>`:g.k&&n.x?`<div class="places">${[1,2,3].map(p=>`<label class="sr" style="display:contents"><select id="s-${g.id}-${p}" data-g="${g.id}" data-p="${p}" aria-label="${esc(g.n)} place ${p}"><option value="">${p===1?'1st':p===2?'2nd':'3rd'}</option>${T.map(t=>`<option value="${t.id}">${esc(t.n.replace('Team ',''))}</option>`).join('')}</select></label>`).join('')}</div>`:''}</li>`).join('')}</ul>
  ${n.id==='d31'?`<div class="bonus"><b>Secret mission bonus points</b><div class="brow" style="margin-top:8px">${T.map(t=>`<div class="bt" style="border-left:6px solid ${t.c}">${esc(t.n.replace('Team ',''))} <span id="b-${t.id}">0</span><button data-b="${t.id}" data-v="-1" aria-label="Remove a point from ${esc(t.n)}">\u2212</button><button data-b="${t.id}" data-v="1" aria-label="Add a point to ${esc(t.n)}">+</button></div>`).join('')}</div></div>`:''}
  </article>`}).join('');
